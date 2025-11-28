@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Cadastro - Loja de Natal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+/* ====== RESET & BASE ====== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+body {
+  position: relative;
+  min-height: 100vh;
+  color: #fff;
+  overflow-x: hidden;
+  background: none;
+}
+
+/* ====== FUNDO BORRADO ====== */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: url("fundo-natal.png") center/cover no-repeat;
+  filter: blur(12px) brightness(0.7);
+  z-index: -2;
+}
+
+/* ====== CAMADA DE LUZ SUAVE ====== */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at 50% 30%, rgba(255,215,0,0.15), transparent 70%);
+  z-index: -1;
+}
+
+/* ====== CONTAINER ====== */
+.main-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 20px;
+  min-height: 100vh;
+  text-align: center;
+}
+
+/* ====== TÍTULO PISCANTE ====== */
+h1 {
+  font-size: 2.8em;
+  font-weight: 800;
+  margin-bottom: 30px;
+  color: #ffd700;
+  text-shadow:
+    0 0 10px #ffea80,
+    0 0 30px #ffd700,
+    0 0 60px #ffb300,
+    0 0 90px #ff9900;
+  animation: luzesNatal 2.5s infinite alternate;
+}
+
+@keyframes luzesNatal {
+  0%, 100% {
+    text-shadow:
+      0 0 10px #fff4cc,
+      0 0 30px #ffcc00,
+      0 0 50px #ff9900,
+      0 0 80px #ff6600;
+  }
+  50% {
+    text-shadow:
+      0 0 20px #ffffb0,
+      0 0 50px #ffd700,
+      0 0 70px #ffcc33,
+      0 0 100px #ffaa00;
+  }
+}
+
+/* ====== FORM ====== */
+form {
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(15px);
+  border-radius: 20px;
+  padding: 45px 35px;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+  animation: fadeIn 0.6s ease;
+  border: 2px solid rgba(255, 215, 0, 0.3);
+}
+
+/* ====== LABELS E INPUTS ====== */
+label {
+  display: block;
+  margin-bottom: 8px;
+  color: #ffe680;
+  font-weight: 600;
+}
+
+input {
+  width: 100%;
+  padding: 12px 14px;
+  margin-bottom: 18px;
+  border: none;
+  border-radius: 8px;
+  font-size: 1em;
+  outline: none;
+  background: rgba(255, 255, 255, 0.9);
+  color: #333;
+  transition: box-shadow 0.3s ease, transform 0.2s;
+}
+
+input:focus {
+  box-shadow: 0 0 10px #ffd700a0;
+  transform: scale(1.02);
+}
+
+/* ====== BOTÃO ====== */
+button {
+  width: 100%;
+  padding: 12px;
+  font-size: 1em;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #b30000, #ff3333);
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  box-shadow: 0 5px 12px rgba(255, 0, 0, 0.3);
+  transition: transform 0.3s, box-shadow 0.3s, background 0.4s;
+}
+
+button:hover {
+  background: linear-gradient(135deg, #ff3333, #ffd700);
+  box-shadow: 0 8px 20px rgba(255, 215, 0, 0.5);
+  transform: translateY(-3px);
+}
+
+/* ====== LINK LOGIN ====== */
+a {
+  display: block;
+  margin-top: 15px;
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+  transition: color 0.3s ease;
+}
+
+a:hover {
+  color: #ffd700;
+}
+
+/* ====== NEVE ====== */
+.snowflake {
+  position: fixed;
+  top: -10px;
+  color: #fff;
+  font-size: 1em;
+  user-select: none;
+  pointer-events: none;
+  text-shadow: 0 0 10px #fff;
+  animation: fall linear infinite;
+  z-index: 2000;
+}
+
+@keyframes fall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(360deg); opacity: 0.7; }
+}
+
+/* ====== ANIMAÇÃO ENTRADA ====== */
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* ====== SELECT (Tipo de Usuário) ====== */
+#tipoUsuario {
+  width: 100%;
+  padding: 12px;
+  margin: 10px 0 25px;
+  border: none;
+  border-radius: 8px;
+  background: #fffdf5;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+  font-size: 1em;
+  color: #333;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+#tipoUsuario:focus {
+  outline: none;
+  box-shadow: 0 0 8px #b30000, 0 0 14px #ffd700;
+}
+
+#tipoUsuario:hover {
+  background: #fff8e6;
+  box-shadow: 0 0 10px rgba(179, 0, 0, 0.4);
+}
+
+  </style>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+<script src="firebase.js"></script>
+
+  <!-- ====== Configuração do Firebase ====== -->
+  <script>
+    
+    const firebaseConfig = {
+      apiKey: "AIzaSyDVPnTYSYB22nOn7sIK2L6gv8veSs8tz-A",
+      authDomain: "lojinha-online-6d5de.firebaseapp.com",
+      projectId: "lojinha-online-6d5de",
+      storageBucket: "lojinha-online-6d5de.firebasestorage.app",
+      messagingSenderId: "1015761132652",
+      appId: "1:1015761132652:web:62e38d46d8e749a5710c49"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+  </script>
+
+</head>
+
+<body>
+  <div class="main-container">
+    <h1>Crie sua conta 🎅</h1>
+
+    <form id="cadastroForm">
+      <label>Nome completo</label>
+      <input type="text" id="nome" placeholder="Digite seu nome completo" required>
+
+      <label>Email</label>
+      <input type="email" id="email" placeholder="Digite seu email" required>
+
+      <label>Senha</label>
+      <input type="password" id="senha" placeholder="Crie uma senha" required>
+
+      <label>Confirmar senha</label>
+      <input type="password" id="confirmarSenha" placeholder="Repita a senha" required>
+
+      <label>Tipo de usuário</label>
+      <select id="tipoUsuario" required>
+        <option value="cliente">Cliente 🎁</option>
+        <option value="vendedor">Vendedor 🛍️</option>
+      </select>
+
+      <button type="submit">Cadastrar</button>
+      <a href="login.html">Já tem uma conta? Faça login</a>
+    </form>
+  </div>
+
+  
+
+   <!-- ====== Script de Cadastro ====== -->
+  <script>
+    const form = document.getElementById('cadastroForm');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const nome = document.getElementById('nome').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const senha = document.getElementById('senha').value.trim();
+      const confirmar = document.getElementById('confirmarSenha').value.trim();
+      const tipoUsuario = document.getElementById('tipoUsuario').value;
+
+      if (senha !== confirmar) {
+        alert('As senhas não coincidem! ❌');
+        return;
+      }
+
+      try {
+        const userCredential = await auth.createUserWithEmailAndPassword(email, senha);
+        const user = userCredential.user;
+
+        await db.collection('usuarios').doc(user.uid).set({
+          nome,
+          email,
+          tipo: tipoUsuario,
+          criadoEm: firebase.firestore.FieldValue.serverTimestamp()
+        });
+
+        alert('🎄 Cadastro realizado com sucesso!');
+        window.location.href = "comlogin.html";
+
+      } catch (erro) {
+        console.error(erro);
+        alert('Erro ao cadastrar: ' + erro.message);
+      }
+    });
+  </script>
+</body>
+
+
+  <script>
+  // ===== NEVE CAINDO =====
+  const snowContainer = document.createElement('div');
+  document.body.appendChild(snowContainer);
+
+  function createSnowflake() {
+    const snowflake = document.createElement('div');
+    snowflake.classList.add('snowflake');
+    snowflake.textContent = '❆';
+    snowflake.style.left = Math.random() * window.innerWidth + 'px';
+    snowflake.style.fontSize = 10 + Math.random() * 20 + 'px';
+    snowflake.style.animationDuration = 5 + Math.random() * 5 + 's';
+    snowflake.style.opacity = Math.random();
+    snowContainer.appendChild(snowflake);
+    setTimeout(() => snowflake.remove(), 10000);
+  }
+  setInterval(createSnowflake, 150);
+  </script>
+</html>

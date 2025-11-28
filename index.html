@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lojinha de Natal 🎄</title>
+  <style>
+  /* ====== ESTILO GERAL ====== */
+@import url('https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@400;700&display=swap');
+
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Mountains of Christmas', 'Poppins', sans-serif;
+}
+
+
+body {
+  position: relative;
+  background: none;
+  color: #333;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: url('fundo-site.png') center/cover no-repeat fixed;
+  filter: blur(10px);
+  transform: scale(1.05);
+  z-index: -1;
+}
+
+
+/* ====== CABEÇALHO ====== */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(10px);
+  padding: 15px 30px;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.logo {
+  font-size: 1.8em;
+  font-weight: 700;
+  color: #b30000;
+  text-shadow: 1px 1px 2px #fff;
+}
+
+.icons {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.icon-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  width: 32px;
+  height: 32px;
+  transition: transform 0.2s ease;
+}
+
+.icon-btn:hover {
+  transform: scale(1.1);
+}
+
+/* ====== MENU LATERAL ====== */
+.burger {
+  width: 30px;
+  height: 3px;
+  background-color: #b30000;
+  position: relative;
+  border-radius: 2px;
+}
+
+.burger::before,
+.burger::after {
+  content: '';
+  width: 30px;
+  height: 3px;
+  background-color: #b30000;
+  position: absolute;
+  left: 0;
+  border-radius: 2px;
+}
+
+.burger::before { top: -8px; }
+.burger::after { top: 8px; }
+
+.menu {
+  position: fixed;
+  top: 0;
+  right: -270px;
+  width: 270px;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: -4px 0 10px rgba(0, 0, 0, 0.3);
+  transition: 0.4s ease;
+  text-align: center;
+  z-index: 1500;
+  backdrop-filter: blur(10px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding-top: 60px; /* subiu o conteúdo */
+}
+
+.menu.active {
+  right: 0;
+}
+
+/* ====== LINKS DO MENU ====== */
+.menu a {
+  display: block;
+  margin: 12px 0;
+  padding: 12px 0;
+  width: 100%;
+  text-decoration: none;
+  color: #b30000;
+  font-weight: 600;
+  font-size: 1.1em;
+  position: relative;
+  transition: color 0.3s ease;
+  overflow: hidden;
+}
+
+/* ====== EFEITO DE ILUMINAÇÃO ====== */
+.menu a::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(255,0,0,0) 0%, rgba(255,0,0,0.4) 50%, rgba(255,0,0,0) 100%);
+  opacity: 0;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: all 0.4s ease;
+  z-index: -1;
+  border-radius: 8px;
+}
+
+.menu a:hover {
+  color: #fff;
+  text-shadow: 0 0 6px #ffb3b3, 0 0 10px #ff0000;
+}
+
+.menu a:hover::before {
+  opacity: 1;
+  transform: scaleX(1);
+  box-shadow: 0 0 20px 6px rgba(255,0,0,0.6);
+}
+
+/* ====== DESTACAR LOGIN/CADASTRO ====== */
+.menu a:first-child,
+.menu a:nth-child(2) {
+  margin-top: 10px; /* mais próximos do topo */
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: #a00000;
+}
+
+/* ====== MODAL DE IDIOMAS ====== */
+.language-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.9);
+  justify-content: center;
+  align-items: center;
+  z-index: 2000;
+  backdrop-filter: blur(6px);
+}
+
+.language-modal.active {
+  display: flex;
+}
+
+.language-box {
+  background: #fff;
+  border-radius: 16px;
+  padding: 40px 50px;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25);
+  text-align: center;
+  max-width: 320px;
+  border: 2px solid #b30000;
+  animation: fadeIn 0.4s ease;
+}
+
+.language-box h2 {
+  color: #b30000;
+  font-size: 1.4em;
+  margin-bottom: 20px;
+}
+
+.language-options button {
+  display: block;
+  width: 100%;
+  margin: 10px 0;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #b30000, #ff3333);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s, background 0.3s;
+}
+
+.language-options button:hover {
+  background: linear-gradient(135deg, #8b0000, #ff0000);
+  transform: scale(1.03);
+}
+
+/* ====== PRODUTOS ====== */
+main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 80px 20px;
+}
+
+/* ====== TÍTULO COM LUZES DE NATAL ====== */
+h1[data-lang="headline"] {
+  font-size: 2.4em;
+  font-weight: 800;
+  color: #ffd700;
+  text-shadow: 
+    0 0 10px #ffeb99,
+    0 0 20px #ffd700,
+    0 0 40px #ffcc00,
+    0 0 60px #ffb300;
+  animation: christmasLights 2s infinite alternate;
+}
+
+/* Animação das luzinhas douradas */
+@keyframes christmasLights {
+  0% {
+    color: #fff3b0;
+    text-shadow: 
+      0 0 5px #ffe680,
+      0 0 15px #ffcc00,
+      0 0 30px #ffb300,
+      0 0 50px #ff9900;
+  }
+  50% {
+    color: #ffd700;
+    text-shadow: 
+      0 0 10px #fff5cc,
+      0 0 25px #ffd700,
+      0 0 45px #ffcc33,
+      0 0 70px #ffaa00;
+  }
+  100% {
+    color: #fff8dc;
+    text-shadow: 
+      0 0 20px #fff8dc,
+      0 0 40px #ffdf00,
+      0 0 70px #ffcc00,
+      0 0 100px #ffb300;
+  }
+}
+
+
+p.subtitle {
+  margin-bottom: 50px;
+  font-size: 1.2em;
+  color: #333;
+}
+
+.product-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 35px;
+  max-width: 1100px;
+}
+
+.product {
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 18px;
+  padding: 22px;
+  width: 240px;
+  text-align: center;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.15);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.product:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.25);
+}
+
+.product img {
+  width: 100%;
+  border-radius: 12px;
+  margin-bottom: 12px;
+}
+
+.product h3 {
+  color: #b30000;
+  font-size: 1.15em;
+  margin-bottom: 8px;
+}
+
+.product p {
+  font-weight: 600;
+  color: #444;
+}
+
+/* ====== RESPONSIVIDADE ====== */
+@media (max-width: 700px) {
+  .product-grid {
+    flex-direction: column;
+    align-items: center;
+  }
+  header {
+    padding: 12px 20px;
+  }
+  .logo { font-size: 1.5em; }
+}
+
+/* ====== ANIMAÇÕES ====== */
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* ====== EFEITO DE NEVE ====== */
+.snowflake {
+  position: fixed;
+  top: -10px;
+  color: #fff;
+  font-size: 1em;
+  pointer-events: none;
+  user-select: none;
+  animation: fall linear infinite;
+  z-index: 3000;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+}
+
+@keyframes fall {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(100vh) rotate(360deg);
+    opacity: 0.7;
+  }
+}
+
+h1[data-lang="headline"] {
+  letter-spacing: 1.5px;
+  font-family: 'Mountains of Christmas', cursive;
+}
+/* ====== PLAYER DE MÚSICA ====== */
+.music-player {
+  position: fixed;
+  bottom: 25px;
+  right: 25px;
+  z-index: 3000;
+}
+
+#musicToggle {
+  background: linear-gradient(135deg, #b30000, #ff3333);
+  color: #fff;
+  border: none;
+  padding: 12px 18px;
+  border-radius: 30px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
+  transition: transform 0.2s, background 0.3s, box-shadow 0.3s;
+}
+
+#musicToggle:hover {
+  transform: scale(1.08);
+  background: linear-gradient(135deg, #ff0000, #ff6666);
+  box-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
+}
+
+/* ====== SEÇÃO DE PRODUTOS ====== */
+.product-section {
+  background: linear-gradient(180deg, #fff5f5 0%, #ffffff 100%);
+  color: #333;
+  padding: 80px 0 140px;
+  text-align: center;
+  width: 100vw;
+  box-sizing: border-box;
+}
+
+/* ====== GRADE DE PRODUTOS ====== */
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); /* ocupa todo o espaço */
+  gap: 35px;
+  justify-items: center; /* <--- centraliza os cards no grid */
+  align-items: stretch;
+  padding: 0 60px;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0 auto;
+}
+
+/* ====== CARD DOS PRODUTOS ====== */
+.product {
+  background: linear-gradient(145deg, #fff, #ffeaea);
+  border-radius: 22px;
+  padding: 40px 25px;
+  text-align: center;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+  transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.4s ease;
+  cursor: pointer;
+  width: 100%;
+  max-width: 350px;
+}
+
+.product:hover {
+  transform: translateY(-10px) scale(1.03);
+  box-shadow: 0 14px 35px rgba(179, 0, 0, 0.25);
+  background: linear-gradient(145deg, #fff5f5, #ffe4e4);
+}
+
+/* ====== IMAGEM ====== */
+.product img {
+  width: 100%;
+  height: 250px;
+  object-fit: cover;
+  border-radius: 16px;
+  margin-bottom: 20px;
+  transition: transform 0.3s ease;
+}
+
+.product:hover img {
+  transform: scale(1.05);
+}
+
+/* ====== TEXTOS ====== */
+.product h3 {
+  color: #b30000;
+  font-size: 1.5em;
+  margin-bottom: 12px;
+  text-shadow: 0 0 3px #ffd700;
+}
+
+.product p {
+  color: #444;
+  font-size: 1.1em;
+  margin-bottom: 10px;
+}
+
+.product .price {
+  color: #b30000;
+  font-weight: bold;
+  font-size: 1.3em;
+}
+
+/* ====== RODAPÉ ====== */
+footer {
+  background: linear-gradient(135deg, #b30000, #ff4d4d);
+  color: #fff;
+  text-align: center;
+  padding: 28px;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100vw;
+  font-weight: 600;
+  font-size: 1.05em;
+  letter-spacing: 0.4px;
+  box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.25);
+  z-index: 1000;
+  border-top: 3px solid #ffd700;
+}
+
+
+
+</style>
+</head>
+<body>
+
+  <header>
+    <div class="logo" data-lang="title">Lojinha de Natal</div>
+    <div class="icons">
+      <button class="icon-btn" id="languageBtn">
+        <img src="globo.png" alt="Idioma" width="30" />
+      </button>
+      <button class="icon-btn" id="burgerBtn">
+        <div class="burger"></div>
+      </button>
+    </div>
+  </header>
+
+  <!-- MENU BURGUER -->
+  <nav class="menu" id="menu">
+    <a href="login.html" data-lang="login">Login</a>
+    <a href="cadastro.html" data-lang="signup">Cadastro</a>
+  </nav>
+
+  <!-- MODAL DE IDIOMAS -->
+  <div class="language-modal" id="languageModal">
+    <div class="language-box">
+      <h2> Escolha o idioma</h2>
+      <div class="language-options">
+        <button data-lang-select="pt">Português</button>
+        <button data-lang-select="en">English</button>
+        <button data-lang-select="es">Español</button>
+        <button data-lang-select="fr">Français</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTEÚDO -->
+  <main>
+    <h1 data-lang="headline">Bem-vindo à nossa Lojinha de Natal!</h1>
+    <p class="subtitle" data-lang="subtitle">Confira produtos encantadores e espalhe alegria neste Natal!</p>
+
+    <!-- ====== SEÇÃO DE PRODUTOS EM DESTAQUE ====== -->
+<section class="product-section">
+  <h2 data-lang="featured">🎁 Produtos em Destaque 🎁</h2>
+  <p class="subtitle" data-lang="discover">Descubra os presentes perfeitos para este Natal!</p>
+
+  <div class="product-grid">
+    <div class="product">
+      <img src="guirlanda.png" alt="Guirlanda" />
+      <h3 data-lang="prod4">Guirlanda</h3>
+      <p data-lang="price4">R$ 39,90</p>
+    </div>
+
+    <div class="product">
+      <img src="presépio.png" alt="Presépio" />
+      <h3 data-lang="prod5">Presépio</h3>
+      <p data-lang="price5">R$ 24,90</p>
+    </div>
+
+    <div class="product">
+      <img src="bolasdenatal.png" alt="Bolas" />
+      <h3 data-lang="prod6">Bolas de natal</h3>
+      <p data-lang="price6">R$ 19,90</p>
+    </div>
+  </div>
+</section>
+
+    <!-- ====== MÚSICA DE FUNDO ====== -->
+<div class="youtube-bg">
+  <audio id="bgMusic" loop>
+    <source src="Mariah Carey - All I Want for Christmas Is You (Live at Tokyo Dome).mp3" type="audio/mpeg">
+  </audio>
+
+  <button id="toggleMusic" style="
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: linear-gradient(135deg, #b30000, #ff4d4d);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 55px;
+    height: 55px;
+    font-size: 1.4em;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    z-index: 3000;
+    transition: transform 0.2s ease, background 0.3s ease;
+  ">🎵</button>
+</div>
+<!-- ====== RODAPÉ ====== -->
+<footer>
+  <p>🎄 Desenvolvido por <strong>Eduardo Soares Dure</strong> • Lojinha de Natal © 2025</p>
+</footer>
+
+  </main>
+
+  <script>
+    // ===== MENU BURGUER =====
+  const burgerBtn = document.getElementById('burgerBtn');
+  const menu = document.getElementById('menu');
+
+  burgerBtn.addEventListener('click', (e) => {
+    e.stopPropagation(); // impede que o clique no botão feche o menu
+    menu.classList.toggle('active');
+  });
+
+  // Fecha o menu ao clicar fora
+  document.addEventListener('click', (e) => {
+    if (!menu.contains(e.target) && !burgerBtn.contains(e.target)) {
+      menu.classList.remove('active');
+    }
+  });
+
+    // ===== MODAL DE IDIOMAS =====
+    const languageBtn = document.getElementById('languageBtn');
+    const languageModal = document.getElementById('languageModal');
+
+    languageBtn.addEventListener('click', () => {
+      languageModal.classList.add('active');
+    });
+
+    languageModal.addEventListener('click', (e) => {
+      if (e.target === languageModal) {
+        languageModal.classList.remove('active');
+      }
+    });
+
+    // ===== TROCA DE IDIOMA =====
+    const translations = {
+      pt: {
+        title: "Lojinha de Natal",
+        login: "Login",
+        signup: "Cadastro",
+        headline: "Bem-vindo à nossa Lojinha de Natal!",
+        subtitle: "Confira produtos encantadores e espalhe alegria neste Natal!",
+        prod1: "Bola de Natal",
+        prod2: "Guirlanda Festiva",
+        prod3: "Presépio Clássico",
+        price1: "R$ 29,90",
+        price2: "R$ 59,90",
+        price3: "R$ 149,90"
+      },
+      en: {
+        title: "Christmas Shop",
+        login: "Login",
+        signup: "Sign Up",
+        headline: "Welcome to our Christmas Shop!",
+        subtitle: "Discover lovely products and share joy this Christmas!",
+        prod1: "Christmas Ball",
+        prod2: "Festive Wreath",
+        prod3: "Classic Nativity Set",
+        price1: "$6.00",
+        price2: "$12.00",
+        price3: "$29.00"
+      },
+      es: {
+        title: "Tienda de Navidad",
+        login: "Iniciar Sesión",
+        signup: "Registrarse",
+        headline: "¡Bienvenido a nuestra Tienda de Navidad!",
+        subtitle: "Descubre productos encantadores y comparte alegría esta Navidad!",
+        prod1: "Bola de Navidad",
+        prod2: "Guirnalda Festiva",
+        prod3: "Belén Clásico",
+        price1: "$6.00",
+        price2: "$12.00",
+        price3: "$29.00"
+      },
+      fr: {
+        title: "Boutique de Noël",
+        login: "Connexion",
+        signup: "S’inscrire",
+        headline: "Bienvenue dans notre Boutique de Noël !",
+        subtitle: "Découvrez de jolis produits et partagez la joie de Noël !",
+        prod1: "Boule de Noël",
+        prod2: "Couronne Festive",
+        prod3: "Crèche Classique",
+        price1: "6 €",
+        price2: "12 €",
+        price3: "29 €"
+      }
+    };
+
+    const langButtons = document.querySelectorAll('[data-lang-select]');
+    langButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const lang = btn.getAttribute('data-lang-select');
+        changeLanguage(lang);
+        languageModal.classList.remove('active');
+      });
+    });
+
+    function changeLanguage(lang) {
+      document.querySelectorAll('[data-lang]').forEach(el => {
+        const key = el.getAttribute('data-lang');
+        el.textContent = translations[lang][key];
+      });
+    }
+
+  // === GERADOR DE FLOCOS DE NEVE ===
+  const snowContainer = document.createElement('div');
+  document.body.appendChild(snowContainer);
+
+  const snowflakeCount = 25; // quantidade de flocos
+  for (let i = 0; i < snowflakeCount; i++) {
+    const snowflake = document.createElement('div');
+    snowflake.classList.add('snowflake');
+    snowflake.textContent = '❄';
+    snowflake.style.left = Math.random() * 100 + 'vw';
+    snowflake.style.animationDuration = (5 + Math.random() * 5) + 's';
+    snowflake.style.fontSize = (12 + Math.random() * 18) + 'px';
+    snowflake.style.opacity = (0.5 + Math.random() * 0.5);
+    snowContainer.appendChild(snowflake);
+  }
+
+  const bgMusic = document.getElementById('bgMusic');
+const toggleMusic = document.getElementById('toggleMusic');
+
+// Inicia pausado
+let isPlaying = false;
+
+toggleMusic.addEventListener('click', () => {
+  if (!isPlaying) {
+    bgMusic.play();
+    toggleMusic.textContent = '🔇'; // muda o ícone para som desligado
+    toggleMusic.style.background = 'linear-gradient(135deg, #228B22, #32CD32)'; // muda pra verde quando tocando
+  } else {
+    bgMusic.pause();
+    toggleMusic.textContent = '🎵'; // volta o ícone da nota musical
+    toggleMusic.style.background = 'linear-gradient(135deg, #b30000, #ff4d4d)'; // volta pro vermelho
+  }
+  isPlaying = !isPlaying;
+});
+  </script>
+</div>
+</body>
+</html>
