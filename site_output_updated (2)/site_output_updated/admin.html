@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel Admin</title>
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+  <script src="firebase.js"></script>
+
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: #f3f3f3;
+      margin: 0;
+    }
+
+    /* Topo */
+    header {
+      background: #b30000;
+      color: white;
+      padding: 18px 25px;
+      font-size: 1.6rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+    }
+
+    .logout {
+      background: white;
+      color: #b30000;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .logout:hover {
+      background: #ffffffbb;
+    }
+
+    /* Caixa interna */
+    .container {
+      max-width: 1100px;
+      margin: 40px auto;
+      background: white;
+      padding: 30px;
+      border-radius: 18px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    h2 {
+      margin: 0 0 15px 0;
+      font-weight: 700;
+      color: #333;
+    }
+
+    .btn-add {
+      background: #b30000;
+      color: white;
+      padding: 12px 18px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 1rem;
+      transition: 0.3s;
+      margin-bottom: 18px;
+    }
+
+    .btn-add:hover {
+      background: #8b0000;
+    }
+
+    /* Tabela */
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 10px;
+    }
+
+    th {
+      text-align: left;
+      padding: 14px 10px;
+      font-weight: 700;
+      background: #eeeeee;
+      border-radius: 10px;
+    }
+
+    td {
+      background: #ffffff;
+      padding: 15px 10px;
+      border-radius: 12px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+      vertical-align: middle;
+    }
+
+    tr td img {
+      border-radius: 8px;
+      width: 60px;
+      height: 60px;
+      object-fit: cover;
+    }
+
+    /* Botões de ação */
+    .btn-edit {
+      background: #0077ff;
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.3s;
+      margin-right: 8px;
+    }
+
+    .btn-edit:hover {
+      background: #005fcc;
+    }
+
+    .btn-del {
+      background: #cc0000;
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.3s;
+    }
+
+    .btn-del:hover {
+      background: #a80000;
+    }
+
+    .historico-modal {
+  position: fixed; inset:0; display:none; align-items:center; justify-content:center;
+  background:rgba(0,0,0,0.35); z-index:2700;
+}
+.historico-modal.active { display:flex; }
+.historico-box {
+  background:#fff; padding:20px 26px; border-radius:14px; min-width:300px; max-width:500px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.2);
+}
+.historico-box h3 { margin-bottom:10px; color:var(--accent); }
+.historico-box .compra-item { margin-bottom:12px; border-bottom:1px solid #eee; padding-bottom:8px; }
+.historico-box .compra-item:last-child { border-bottom:none; }
+
+.btn-view {
+  background: #ffa500;
+  color:white;
+  border:none;
+  padding:8px 14px;
+  border-radius:8px;
+  cursor:pointer;
+  font-weight:600;
+  transition:0.3s;
+}
+.btn-view:hover { background:#cc8400; }
+
+  </style>
+</head>
+<body>
+
+<header>
+  Painel Administrativo
+  <button class="logout" onclick="logout()">Sair</button>
+</header>
+
+<div class="container">
+  <h2>Produtos cadastrados</h2>
+
+  <button class="btn-add" onclick="window.location.href='venderproduto.html'">+ Adicionar Produto</button>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Imagem</th>
+        <th>Nome</th>
+        <th>Preço</th>
+        <th>Ações</th>
+      </tr>
+    </thead>
+    <tbody id="listaProdutos"></tbody>
+  </table>
+</div>
+<h2>Usuários cadastrados</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Nome</th>
+      <th>Email</th>
+      <th>Tipo</th>
+      <th>Ações</th>
+    </tr>
+  </thead>
+  <tbody id="listaUsuarios"></tbody>
+</table>
+
+<!-- HISTÓRICO DE COMPRAS MODAL -->
+<div class="historico-modal" id="historicoModal" aria-hidden="true">
+  <div class="historico-box" role="dialog" aria-modal="true">
+    <h3>Histórico de Compras</h3>
+    <div id="historicoConteudo" style="max-height:400px; overflow-y:auto; margin-top:10px;"></div>
+    <button onclick="fecharHistorico()" style="margin-top:15px; width:100%; padding:10px; border:none; border-radius:8px; background:var(--accent); color:white;">Fechar</button>
+  </div>
+</div>
+
+
+<script>
+  // Proteção de login
+  auth.onAuthStateChanged((user) => {
+    if (!user) {
+      window.location.href = "login.html";
+    }
+  });
+
+  const tabela = document.getElementById("listaProdutos");
+
+  async function carregarProdutos(){
+    const snap = await db.collection("produtos").get();
+
+    tabela.innerHTML = "";
+
+    snap.forEach(doc => {
+      const p = doc.data();
+      const id = doc.id;
+
+      const nome = p.nome || p.titulo || "Sem nome";
+      const preco = p.preco ? Number(p.preco).toFixed(2) : "0.00";
+      const img = p.imagem || p.img || "";
+      
+      tabela.innerHTML += `
+        <tr>
+          <td><img src="${img}" width="60" style="border-radius:6px;"></td>
+          <td>${nome}</td>
+          <td>R$ ${preco}</td>
+          <td>
+            <button class="btn-edit" onclick="editar('${id}')">Editar</button>
+            <button class="btn-del" onclick="deletar('${id}')">Excluir</button>
+          </td>
+        </tr>
+      `;
+    });
+  }
+
+  function editar(id){
+    window.location.href = `editar.html?id=${id}`;
+  }
+
+  async function deletar(id){
+    if(!confirm("Deseja realmente excluir este produto?")) return;
+
+    await db.collection("produtos").doc(id).delete();
+    alert("Produto removido!");
+    carregarProdutos();
+  }
+
+  function logout(){
+    auth.signOut().then(() => {
+      window.location.href = "login.html";
+    });
+  }
+
+  carregarProdutos();
+
+  const tabelaUsuarios = document.getElementById("listaUsuarios");
+
+// Função para carregar todos os usuários
+async function carregarUsuarios() {
+  try {
+    const snap = await db.collection("usuarios").get();
+
+    tabelaUsuarios.innerHTML = "";
+
+    snap.forEach(doc => {
+      const u = doc.data();
+      const id = doc.id;
+
+      tabelaUsuarios.innerHTML += `
+        <tr>
+          <td>${u.nome || 'Sem nome'}</td>
+          <td>${u.email || ''}</td>
+          <td>${u.tipo || 'cliente'}</td>
+          <td>
+            <button class="btn-edit" onclick="alterarCargo('${id}', '${u.tipo || 'cliente'}')">Alterar Cargo</button>
+            <button class="btn-del" onclick="excluirUsuario('${id}')">Excluir</button>
+            <button class="btn-view" onclick="verHistorico('${id}')">Histórico</button>
+          </td>
+        </tr>
+      `;
+    });
+  } catch (err) {
+    console.error("Erro ao carregar usuários:", err);
+  }
+}
+
+// Excluir usuário
+async function excluirUsuario(id) {
+  if (!confirm("Deseja realmente excluir este usuário?")) return;
+
+  try {
+    await db.collection("usuarios").doc(id).delete();
+    alert("Usuário removido!");
+    carregarUsuarios();
+  } catch (err) {
+    alert("Erro ao excluir usuário: " + err.message);
+  }
+}
+
+// Alterar cargo
+async function alterarCargo(id, cargoAtual) {
+  const novoCargo = prompt("Digite o novo cargo (cliente, vendedor, admin):", cargoAtual);
+  if (!novoCargo) return;
+
+  try {
+    await db.collection("usuarios").doc(id).update({ tipo: novoCargo });
+    alert("Cargo atualizado!");
+    carregarUsuarios();
+  } catch (err) {
+    alert("Erro ao atualizar cargo: " + err.message);
+  }
+}
+
+// Carrega os usuários ao abrir o admin
+carregarUsuarios();
+
+  const historicoModal = document.getElementById("historicoModal");
+const historicoConteudo = document.getElementById("historicoConteudo");
+
+async function verHistorico(id) {
+  try {
+    const snap = await db.collection("usuarios").doc(id).collection("historicoCompras").orderBy("data","desc").get();
+    historicoConteudo.innerHTML = "";
+
+    if (snap.empty) {
+      historicoConteudo.innerHTML = "<p style='text-align:center;color:#666'>Nenhuma compra registrada.</p>";
+    } else {
+      snap.forEach(doc => {
+        const compra = doc.data();
+        let itensHTML = "";
+        if (compra.itens && compra.itens.length) {
+          compra.itens.forEach((item, i) => {
+            itensHTML += `<div>• ${item.nome} - R$ ${Number(item.preco || 0).toFixed(2)}</div>`;
+          });
+        }
+        historicoConteudo.innerHTML += `
+          <div class="compra-item">
+            <div><strong>Data:</strong> ${compra.data || 'Desconhecida'}</div>
+            <div><strong>Total:</strong> R$ ${Number(compra.total || 0).toFixed(2)}</div>
+            <div>${itensHTML}</div>
+          </div>
+        `;
+      });
+    }
+
+    // mostra modal
+    historicoModal.classList.add("active");
+    historicoModal.setAttribute("aria-hidden","false");
+
+  } catch (err) {
+    alert("Erro ao buscar histórico: " + err.message);
+  }
+}
+
+function fecharHistorico() {
+  historicoModal.classList.remove("active");
+  historicoModal.setAttribute("aria-hidden","true");
+}
+
+historicoModal.addEventListener('click', (e)=>{
+  if(e.target === historicoModal) fecharHistorico();
+});
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Adicionar Produto</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <!-- Firebase v8 -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+
+  <style>
+    body {
+      font-family: Poppins, sans-serif;
+      background: #f5f5f5;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+    }
+
+    .container {
+      max-width: 430px;
+      margin: auto;
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px #0002;
+    }
+
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: 600;
+    }
+
+    input, textarea, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 6px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 15px;
+    }
+
+    button {
+      background: #28a745;
+      color: white;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 20px;
+    }
+
+    button:hover {
+      background: #1f8b3a;
+    }
+
+    .msg {
+      text-align: center;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>Adicionar Produto</h1>
+
+  <div class="container">
+    <label>Nome do produto</label>
+    <input type="text" id="nome" placeholder="Ex: Pão de queijo" required>
+
+    <label>Descrição</label>
+    <textarea id="descricao" placeholder="Descreva o produto..." required></textarea>
+
+    <label>Preço (R$)</label>
+    <input type="number" id="preco" placeholder="Ex: 12.50" required>
+
+    <label>URL da imagem</label>
+    <input type="text" id="imagem" placeholder="Cole o link da imagem">
+
+    <button onclick="adicionarProduto()">Salvar produto</button>
+
+    <p class="msg" id="msg"></p>
+  </div>
+
+  <!-- Seu firebase.js (configuração separada) -->
+  <script src="firebase.js"></script>
+
+  <script>
+    function adicionarProduto() {
+      const nome = document.getElementById("nome").value;
+      const descricao = document.getElementById("descricao").value;
+      const preco = parseFloat(document.getElementById("preco").value);
+      const imagem = document.getElementById("imagem").value;
+      const msg = document.getElementById("msg");
+
+      if (!nome || !descricao || !preco) {
+        msg.innerText = "Preencha todos os campos obrigatórios!";
+        msg.style.color = "red";
+        return;
+      }
+
+      db.collection("produtos").add({
+        nome,
+        descricao,
+        preco,
+        imagem: imagem || "",
+        criadoEm: new Date()
+      })
+      .then(() => {
+        msg.innerText = "Produto adicionado com sucesso!";
+        msg.style.color = "green";
+
+        // limpa campos
+        document.getElementById("nome").value = "";
+        document.getElementById("descricao").value = "";
+        document.getElementById("preco").value = "";
+        document.getElementById("imagem").value = "";
+      })
+      .catch(err => {
+        msg.innerText = "Erro ao salvar: " + err.message;
+        msg.style.color = "red";
+      });
+    }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Produto</title>
+
+  <!-- Poppins -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+
+
+  <style>
+    body{
+      font-family: Poppins, sans-serif;
+      background:#f9f9f9;
+      padding-bottom:120px;
+    }
+
+    /* container */
+    .product-container{
+      max-width:1100px;
+      margin:30px auto;
+      padding:20px;
+      display:flex;
+      gap:40px;
+    }
+
+    .product-image{
+      flex:1;
+    }
+    .product-image img{
+      width:100%;
+      border-radius:16px;
+      object-fit:cover;
+      box-shadow:0 8px 22px rgba(0,0,0,0.12);
+    }
+
+    .product-info{
+      flex:1.2;
+      padding-top:10px;
+    }
+
+    .product-title{
+      font-size:2rem;
+      font-weight:700;
+      color:#b30000;
+      margin-bottom:10px;
+    }
+
+    .product-price{
+      font-size:1.6rem;
+      font-weight:700;
+      margin:10px 0;
+      color:#b30000;
+    }
+
+    .product-rating{
+      color:#ffb400;
+      font-weight:700;
+      margin-bottom:10px;
+    }
+
+    .vendor{
+      color:#666;
+      margin-bottom:25px;
+    }
+
+    .btn-area{
+      display:flex;
+      gap:12px;
+      margin-top:20px;
+    }
+
+    .btn{
+      padding:12px 20px;
+      border-radius:12px;
+      border:none;
+      cursor:pointer;
+      font-weight:700;
+      font-size:1rem;
+    }
+
+    .buy-btn{
+      background:#b30000;
+      color:white;
+    }
+
+    .cart-btn{
+      background:white;
+      border:2px solid #b30000;
+      color:#b30000;
+    }
+
+    .notify{
+      position:fixed;
+      top:20px;
+      right:20px;
+      background:#b30000;
+      color:white;
+      padding:14px 20px;
+      border-radius:14px;
+      font-weight:700;
+      opacity:0;
+      pointer-events:none;
+      transition:opacity .3s ease;
+      z-index:99999;
+    }
+    .notify.active{
+      opacity:1;
+    }
+
+    .btn-voltar {
+  position: fixed;
+  top: 15px;
+  left: 15px;
+  background: #00000088;
+  color: white;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  border-radius: 50%;
+  text-decoration: none;
+  backdrop-filter: blur(4px);
+  transition: 0.2s;
+  z-index: 9999;
+}
+
+.btn-voltar:hover {
+  background: #000000cc;
+}
+
+  </style>
+
+</head>
+<body>
+
+<header>
+  <div class="logo"></div>
+  <a href="comlogin.html" class="btn-voltar">✕</a>
+</header>
+
+<div id="notify" class="notify"></div>
+
+<div class="product-container">
+  <div class="product-image">
+    <img id="imgProduto" src="" alt="">
+  </div>
+
+  <div class="product-info">
+    <h1 class="product-title" id="nomeProduto">Carregando...</h1>
+
+    <div class="product-rating" id="avaliacaoProduto">⭐ ⭐ ⭐ ⭐ ⭐</div>
+
+    <div class="product-price" id="precoProduto"></div>
+
+    <div class="vendor" id="vendedorProduto"></div>
+
+    <div class="btn-area">
+      <button class="btn buy-btn" onclick="comprar()">Comprar</button>
+      <button class="btn cart-btn" onclick="adicionarCarrinho()">Adicionar ao carrinho</button>
+    </div>
+  </div>
+</div>
+
+<!-- Centralized Firebase (use existing firebase.js) -->
+<script src="firebase.js"></script>
+
+<!-- lógica da página -->
+<script>
+
+  function getID(){
+    const url = new URL(window.location.href);
+    return url.searchParams.get("id");
+  }
+
+  async function carregarProduto(){
+    const id = getID();
+    if(!id){
+      alert("ID do produto não encontrado.");
+      return;
+    }
+
+    try{
+      const dbRef = (typeof db !== 'undefined') ? db : (window.firebase && window.firebase.firestore ? window.firebase.firestore() : null);
+      if(!dbRef){
+        throw new Error('Firebase não inicializado (db ausente)');
+      }
+      const doc = await dbRef.collection("produtos").doc(id).get();
+      if(!doc.exists){
+        alert("Produto não encontrado.");
+        return;
+      }
+
+      const p = doc.data();
+
+      // robust mapping of fields (some forms use 'imagem' or 'img')
+      const nome = p.nome || p.titulo || 'Produto';
+      const preco = (typeof p.preco === 'number') ? Number(p.preco).toFixed(2) : (p.preco || '0.00');
+      const vendedor = p.vendedorNome || p.vendedor || p.autor || 'Vendedor';
+      const img = p.imagem || p.img || p.image || '';
+      const rating = p.rating || p.avaliacao || 5;
+
+      document.getElementById("nomeProduto").textContent = nome;
+      document.getElementById("precoProduto").textContent = "R$ " + preco;
+      document.getElementById("vendedorProduto").textContent = "Vendedor: " + vendedor;
+      if(img) document.getElementById("imgProduto").src = img;
+
+      if(rating){
+        document.getElementById("avaliacaoProduto").textContent = '⭐'.repeat(Math.min(5, Number(rating)));
+      }
+    }catch(err){
+      console.error('Erro ao carregar produto:', err);
+      alert('Erro ao carregar produto. Veja console.');
+    }
+  }
+
+  async function registrarCompra(produto) {
+    const user = auth.currentUser;
+
+    if (!user) {
+        alert("Você precisa estar logado para comprar.");
+        return;
+    }
+
+    const compra = {
+        itens: [produto], 
+        total: Number(produto.preco),
+        data: new Date().toISOString()
+    };
+
+    try {
+        await db
+            .collection("usuarios")
+            .doc(user.uid)
+            .collection("historicoCompras")
+            .add(compra);
+
+        console.log("Compra salva no Firestore!");
+    } catch (error) {
+        console.error("Erro ao registrar compra:", error);
+        alert("Erro ao registrar compra!");
+    }
+}
+
+
+  carregarProduto();
+
+  function notify(msg){
+    const n = document.getElementById("notify");
+    n.textContent = msg;
+    n.classList.add("active");
+    setTimeout(()=> n.classList.remove("active"), 1800);
+  }
+
+  async function comprar() {
+    const id = getID();
+
+    try {
+        const doc = await db.collection("produtos").doc(id).get();
+        if (!doc.exists) {
+            notify("Produto não encontrado.");
+            return;
+        }
+
+        const p = doc.data();
+
+        const produto = {
+            id,
+            nome: p.nome || p.titulo || "",
+            preco: p.preco || 0,
+            img: p.imagem || p.img || ""
+        };
+
+        // Salva compra no histórico do usuário
+        await registrarCompra(produto);
+
+        // Opcional: também adiciona ao carrinho se quiser manter seu fluxo
+        await adicionarCarrinho();
+
+        notify("Compra concluída e registrada!");
+
+    } catch (err) {
+        console.error(err);
+        notify("Erro ao processar compra!");
+    }
+}
+
+
+  function adicionarCarrinho(){
+    return new Promise(async (resolve, reject) => {
+      const id = getID();
+      if(!id){ notify('ID inválido'); return reject(new Error('ID inválido')); }
+      try{
+        // fetch product from Firestore to ensure fresh data
+        const dbRef = (typeof db !== 'undefined') ? db : (window.firebase && window.firebase.firestore ? window.firebase.firestore() : null);
+        if(!dbRef){ notify('Firebase não inicializado'); return reject(new Error('db ausente')); }
+        const doc = await dbRef.collection('produtos').doc(id).get();
+        if(!doc.exists){ notify('Produto não encontrado'); return reject(new Error('Produto não encontrado')); }
+        const p = doc.data();
+        const item = {
+          id,
+          nome: p.nome || p.titulo || '',
+          descricao: p.descricao || p.desc || '',
+          preco: p.preco || p.price || 0,
+          img: p.imagem || p.img || p.image || ''
+        };
+
+        let cart = JSON.parse(localStorage.getItem('carrinho_lista')) || [];
+        cart.push(item);
+        localStorage.setItem('carrinho_lista', JSON.stringify(cart));
+
+        // keep compatibility for comlogin listener
+        try{ localStorage.setItem('carrinho_add', id); }catch(e){}
+
+        notify('Adicionado ao carrinho!');
+        resolve();
+      }catch(err){
+        console.error('Erro ao adicionar ao carrinho:', err);
+        notify('Erro ao adicionar');
+        reject(err);
+      }
+    });
+  }
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meu Perfil</title>
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
+  <script src="firebase.js"></script>
+
+  <style>
+    body {
+      font-family: Poppins, sans-serif;
+      background: #f3f3f3;
+      margin: 0;
+      padding: 0;
+    }
+
+    .perfil-box {
+      max-width: 430px;
+      background: white;
+      margin: 40px auto;
+      padding: 25px;
+      border-radius: 14px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+      text-align: center;
+    }
+
+    .foto {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid #b30000;
+      margin-bottom: 15px;
+      background: #eee;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      margin-top: 10px;
+      font-size: 1rem;
+    }
+
+    button {
+      margin-top: 20px;
+      width: 100%;
+      padding: 12px;
+      background: #b30000;
+      border: none;
+      color: white;
+      font-size: 1rem;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    button:hover {
+      background: #8b0000;
+    }
+
+    .voltar {
+      display: block;
+      margin-top: 20px;
+      text-decoration: none;
+      color: #b30000;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+<div class="perfil-box">
+  <h2>Meu Perfil</h2>
+
+  <img id="fotoPerfil" class="foto" src="">
+
+  <input type="file" id="inputFoto">
+
+  <p id="emailUsuario"></p>
+
+  <input type="text" id="nickname" placeholder="Seu nickname">
+
+  <button onclick="salvar()">Salvar Alterações</button>
+
+  <a href="index.html" class="voltar">Voltar</a>
+</div>
+
+<script>
+auth.onAuthStateChanged(async user => {
+  if (!user) {
+    window.location.href = "login.html";
+    return;
+  }
+
+  document.getElementById("emailUsuario").innerText = user.email;
+
+  // Carregar dados do Firestore
+  const doc = await db.collection("usuarios").doc(user.uid).get();
+  
+  if (doc.exists) {
+    const dados = doc.data();
+    document.getElementById("nickname").value = dados.nickname || "";
+    document.getElementById("fotoPerfil").src = dados.foto || "https://via.placeholder.com/120";
+  } else {
+    document.getElementById("fotoPerfil").src = "https://via.placeholder.com/120";
+  }
+});
+
+async function salvar() {
+  const user = auth.currentUser;
+
+  const nickname = document.getElementById("nickname").value;
+  const fotoInput = document.getElementById("inputFoto").files[0];
+
+  let urlFoto = null;
+
+  // Upload de nova foto
+  if (fotoInput) {
+    const ref = firebase.storage().ref("perfil/" + user.uid + ".jpg");
+    await ref.put(fotoInput);
+    urlFoto = await ref.getDownloadURL();
+  }
+
+  // Atualizar Firestore
+  await db.collection("usuarios").doc(user.uid).set({
+    nickname: nickname,
+    foto: urlFoto || undefined
+  }, { merge: true });
+
+  alert("Perfil atualizado!");
+  location.reload();
+}
+</script>
+
+</body>
+</html>
